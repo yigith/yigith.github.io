@@ -1,5 +1,97 @@
-<h1>Websiteme Hoşgeldiniz.</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome</title>
+<meta name="claude:search" content="A basic welcome page with a large greeting, a short intro, a call-to-action button and three simple feature blocks. Clean white and concrete-grey layout with a single bright yellow accent. A simple landing or home page template.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#f2f2ef);--muted:light-dark(#55554f,#b4b4ad);--plane:light-dark(#d8d8d4,#2a2a28);--acc:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:500}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
 
-<hr>
+<style>
+header{border-bottom:1px solid var(--plane)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:64px;gap:16px;flex-wrap:wrap}
+.logo{font-weight:700}
+nav{display:flex;gap:20px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+</style>
+<header>
+  <div class="wrap">
+    <span class="logo">My Site</span>
+    <nav aria-label="Main">
+      <a href="#about">About</a>
+      <a href="#start">Get started</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
 
-<p>Benim adım Yiğit</p>
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;padding-block:clamp(40px,8vw,96px)}
+.hero h1{font-size:clamp(40px,7vw,52px)}
+.hero p{color:var(--muted);max-width:34em;margin:20px 0 28px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;background:var(--acc);color:#111;font-weight:700;text-decoration:none;border-radius:4px}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.art{background:var(--plane);aspect-ratio:4/3;display:grid;place-items:center}
+.art svg{width:70%;height:auto}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section class="wrap hero">
+  <div>
+    <h1>Welcome</h1>
+    <p>Thanks for stopping by. This is a simple starting point — swap in your own name, a short line about what you do, and where people should go next.</p>
+    <a class="btn" href="#start">Get started</a>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 200 150" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="30" y="40" width="140" height="90"/>
+      <path d="M30 40 L100 10 L170 40"/>
+      <rect x="85" y="80" width="30" height="50" fill="#ffe600" stroke="#111"/>
+      <rect x="45" y="60" width="25" height="20"/>
+      <rect x="130" y="60" width="25" height="20"/>
+    </svg>
+  </div>
+</section>
+
+<style>
+.features{background:var(--plane);padding-block:clamp(40px,6vw,72px)}
+.features h2{font-size:32px;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+.grid h3{font-size:20px;margin-bottom:8px}
+.grid p{margin:0;color:var(--muted)}
+</style>
+<section class="features" id="about">
+  <div class="wrap">
+    <h2>What you'll find here</h2>
+    <div class="grid">
+      <div><h3>About</h3><p>A few words on who you are and what this page is for.</p></div>
+      <div id="start"><h3>Getting started</h3><p>Point visitors to the first thing they should read or try.</p></div>
+      <div><h3>Stay in touch</h3><p>Share how people can reach you or follow along.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{padding-block:32px;color:var(--muted);font-size:15px}
+</style>
+<footer id="contact">
+  <div class="wrap">© 2026 My Site · hello@example.com</div>
+</footer>
+
+</body>
+</html>
