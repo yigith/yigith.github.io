@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocabulary game</title>
+<meta name="claude:search" content="An English vocabulary quiz game for beginner learners. Players see a picture and choose the right English word from four buttons, or see a word and choose the right picture, across topics like animals, food, school, weather and jobs. Bright cobalt blue game screen with big answer buttons, score, streak, a listen button for pronunciation and a results screen with missed words. Similar to a classroom flashcard or picture quiz game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f4fd8,#0f1d4a);--card:light-dark(#ffffff,#18275f);--cink:light-dark(#14183a,#f3f5ff);--line:light-dark(#d6ddf5,#2d3f82);--sun:#ffd23f;--coral:#ff5a3c;--ok:#22a861}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:#fff;font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:20px 0 12px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(28px,5vw,40px)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:700}
+.chip[aria-pressed=true]{background:#fff;color:#1f4fd8;border-color:#fff}
+.lbl{font-size:14px;opacity:.85;margin-right:4px;align-self:center}
+.ctrls{display:grid;gap:10px;padding-bottom:16px}
+</style>
+<header class="wrap">
+  <div class="top">
+    <h1>Vocabulary game</h1>
+    <div class="row" id="modes" role="group" aria-label="Game mode">
+      <button class="chip" data-m="pw" aria-pressed="true">Picture → word</button>
+      <button class="chip" data-m="wp" aria-pressed="false">Word → picture</button>
+    </div>
+  </div>
+  <div class="ctrls">
+    <div class="row" id="topics" role="group" aria-label="Topic"><span class="lbl">Topic:</span></div>
+  </div>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-weight:700;margin-bottom:12px}
+.track{flex:1 1 160px;height:10px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+.fill{height:100%;background:var(--sun);width:0;transition:width .3s}
+.pill{background:rgba(255,255,255,.15);padding:4px 12px;border-radius:99px;font-size:15px}
+.card{background:var(--card);color:var(--cink);border-radius:24px;padding:clamp(20px,4vw,36px);box-shadow:0 12px 0 rgba(0,0,0,.18);margin-bottom:32px}
+.prompt{display:grid;place-items:center;gap:8px;min-height:clamp(150px,30vh,240px);text-align:center}
+.pic{font-size:clamp(96px,22vw,150px);line-height:1}
+.word{font-family:Fredoka,sans-serif;font-size:clamp(44px,9vw,72px);font-weight:600}
+.ask{font-size:16px;color:light-dark(#5a6290,#aab3e0)}
+.listen{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:transparent;color:inherit;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.opt{min-height:72px;padding:10px 14px;border-radius:16px;border:3px solid var(--line);background:transparent;color:inherit;font-family:Fredoka,sans-serif;font-size:clamp(20px,4vw,26px);font-weight:500;display:flex;align-items:center;gap:10px;transition:transform .1s}
+.opt:hover:not(:disabled){border-color:#1f4fd8;transform:translateY(-2px)}
+.opt .k{font:700 13px Nunito,sans-serif;opacity:.5;flex:none}
+.opt.big{font-size:clamp(44px,10vw,60px);justify-content:center}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{background:var(--coral);border-color:var(--coral);color:#fff}
+.opt:disabled{cursor:default}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px;min-height:52px}
+.msg{font-weight:700;font-size:18px}
+.next{min-height:52px;padding:0 28px;border:0;border-radius:14px;background:var(--coral);color:#fff;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
+.hint{font-size:13px;opacity:.75;margin:-16px 0 32px}
+@keyframes pop{50%{transform:scale(1.08)}}
+.pop{animation:pop .3s}
+</style>
+<main class="wrap">
+  <div class="bar">
+    <span id="qn">Question 1 of 10</span>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <span class="pill" id="sc">Score 0</span>
+    <span class="pill" id="st">Streak 0</span>
+  </div>
+  <div class="card" id="stage"></div>
+  <p class="hint">Tip: press keys 1–4 to answer and Enter for the next question.</p>
+</main>
+
+<script>
+{
+const T={
+ animals:[['elephant','🐘'],['giraffe','🦒'],['monkey','🐒'],['snake','🐍'],['lion','🦁'],['turtle','🐢'],['dolphin','🐬'],['zebra','🦓'],['penguin','🐧'],['crocodile','🐊'],['butterfly','🦋'],['bee','🐝']],
+ food:[['apple','🍎'],['banana','🍌'],['carrot','🥕'],['bread','🍞'],['cheese','🧀'],['watermelon','🍉'],['grapes','🍇'],['egg','🥚'],['rice','🍚'],['pizza','🍕'],['milk','🥛'],['ice cream','🍦']],
+ school:[['pencil','✏️'],['books','📚'],['scissors','✂️'],['ruler','📏'],['backpack','🎒'],['crayon','🖍️'],['notebook','📓'],['globe','🌍'],['clock','⏰'],['laptop','💻'],['microscope','🔬'],['pen','🖊️']],
+ weather:[['sun','☀️'],['rain','🌧️'],['snow','❄️'],['rainbow','🌈'],['lightning','⚡'],['moon','🌙'],['star','⭐'],['wave','🌊'],['volcano','🌋'],['tree','🌳'],['sunflower','🌻'],['cloud','☁️']],
+ jobs:[['doctor','👨‍⚕️'],['chef','👩‍🍳'],['police officer','👮'],['firefighter','👨‍🚒'],['teacher','👩‍🏫'],['farmer','👨‍🌾'],['pilot','👩‍✈️'],['mechanic','👨‍🔧'],['artist','🧑‍🎨'],['astronaut','👩‍🚀'],['scientist','🧑‍🔬'],['singer','🧑‍🎤']]
+};
+const names={all:'All',animals:'Animals',food:'Food',school:'School',weather:'Weather',jobs:'Jobs'};
+const N=10, $=id=>document.getElementById(id);
+let topic='animals', mode='pw', pool, qs, i, score, streak, best, missed, opts, done;
+
+const shuf=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a};
+const speak=w=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+const getBest=()=>{try{return +localStorage.getItem('vocab-best-'+topic+mode)||0}catch(e){return 0}};
+const setBest=v=>{try{localStorage.setItem('vocab-best-'+topic+mode,v)}catch(e){}};
+
+$('topics').insertAdjacentHTML('beforeend',Object.keys(names).map(k=>`<button class="chip" data-t="${k}" aria-pressed="${k===topic}">${names[k]}</button>`).join(''));
+
+function start(){
+  pool=topic==='all'?Object.values(T).flat():T[topic];
+  qs=shuf(pool).slice(0,N); i=0; score=0; streak=0; best=0; missed=[];
+  show();
+}
+function bar(){
+  $('qn').textContent=`Question ${Math.min(i+1,N)} of ${N}`;
+  $('fill').style.width=(i/N*100)+'%';
+  $('sc').textContent='Score '+score;
+  $('st').textContent='Streak '+streak;
+}
+function show(){
+  done=false; bar();
+  const q=qs[i];
+  opts=shuf([q,...shuf(pool.filter(x=>x!==q)).slice(0,3)]);
+  const pw=mode==='pw';
+  $('stage').innerHTML=`
+    <div class="prompt">
+      ${pw?`<div class="pic" role="img" aria-label="picture">${q[1]}</div><div class="ask">What is this in English?</div>`
+          :`<div class="word">${q[0]}</div><button class="listen" id="ls">Listen</button><div class="ask">Choose the right picture</div>`}
+    </div>
+    <div class="opts">${opts.map((o,k)=>`<button class="opt${pw?'':' big'}" data-k="${k}"${pw?'':` aria-label="${o[0]}"`}><span class="k">${k+1}</span>${pw?o[0]:o[1]}</button>`).join('')}</div>
+    <div class="foot"><span class="msg" id="msg" aria-live="polite"></span><span id="nx"></span></div>`;
+  if(!pw) $('ls').onclick=()=>speak(q[0]);
+}
+function pick(k){
+  if(done) return; done=true;
+  const q=qs[i], right=opts[k]===q, bs=[...document.querySelectorAll('.opt')];
+  bs.forEach((b,j)=>{b.disabled=true;if(opts[j]===q)b.classList.add('ok','pop');else if(j===k)b.classList.add('bad')});
+  if(right){score++;streak++;best=Math.max(best,streak)}else{streak=0;missed.push(q)}
+  const praise=['Great!','Nice one!','Correct!','Well done!','Super!'];
+  $('msg').textContent=right?praise[Math.floor(Math.random()*praise.length)]+(streak>2?` ${streak} in a row!`:''):`It's “${q[0]}”.`;
+  $('msg').style.color=right?'var(--ok)':'var(--coral)';
+  speak(q[0]);
+  $('nx').innerHTML=`<button class="next" id="nb">${i+1<N?'Next':'See results'}</button>`;
+  $('nb').onclick=next; $('nb').focus();
+  bar();
+}
+function next(){ i++; if(i<N) show(); else end(); }
+function end(){
+  $('fill').style.width='100%'; $('qn').textContent='Finished!';
+  const prev=getBest(); if(score>prev) setBest(score);
+  const stars=score>=9?3:score>=6?2:score>=3?1:0;
+  $('stage').innerHTML=`
+    <div class="prompt">
+      <div class="word">${score} / ${N}</div>
+      <div style="font-size:44px;color:var(--sun);letter-spacing:6px">${'★'.repeat(stars)}<span style="opacity:.25">${'★'.repeat(3-stars)}</span></div>
+      <div class="ask">Best streak: ${best} · Best score (${names[topic]}): ${Math.max(score,prev)}</div>
+    </div>
+    ${missed.length?`<h2 style="font-size:22px;margin:20px 0 10px">Words to practise</h2>
+      <div class="opts">${missed.map(m=>`<button class="opt" data-say="${m[0]}"><span style="font-size:32px">${m[1]}</span>${m[0]}</button>`).join('')}</div>
+      <p class="ask" style="margin:8px 0 0">Tap a word to hear it.</p>`:`<p class="msg" style="text-align:center;color:var(--ok)">Perfect round — no mistakes!</p>`}
+    <div class="foot"><span></span><button class="next" id="again">Play again</button></div>`;
+  $('again').onclick=start; $('again').focus();
+}
+
+$('stage').addEventListener('click',e=>{
+  const o=e.target.closest('.opt'); if(!o) return;
+  if(o.dataset.say) speak(o.dataset.say); else pick(+o.dataset.k);
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('#topics,#modes')&&e.key==='Enter') return;
+  if(/^[1-4]$/.test(e.key)&&qs&&i<N&&!done) pick(+e.key-1);
+  else if(e.key==='Enter'&&done&&i<N){e.preventDefault();next()}
+});
+$('topics').addEventListener('click',e=>{
+  const b=e.target.closest('[data-t]'); if(!b) return;
+  topic=b.dataset.t; document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b)); start();
+});
+$('modes').addEventListener('click',e=>{
+  const b=e.target.closest('[data-m]'); if(!b) return;
+  mode=b.dataset.m; document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b)); start();
+});
+start();
+}
+</script>
+</body>
+</html>
